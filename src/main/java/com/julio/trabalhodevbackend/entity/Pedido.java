@@ -7,7 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -27,39 +27,23 @@ public class Pedido {
     @Column(nullable = false)
     private Integer numero;
 
-    @NotNull(message = "A hora do pedido não pode ser nula")
-    @Column(name = "horario_pedido", nullable = false)
-    private LocalDateTime horarioPedido;
+    @NotNull(message = "A data do pedido não pode ser nula")
+    @Column(name = "data_pedido", nullable = false)
+    private LocalDate dataPedido;
 
-    @Column(name = "data_abertura_pedida")
-    private LocalDateTime dataAberturaPedida;
-
-    @Column(name = "data_conclusao")
-    private LocalDateTime dataConclusao;
-
-    @Positive(message = "O valor total deve ser positivo")
-    @Column(nullable = false)
-    private Double valorTotal = 0.0;
-
-    @Column(length = 500)
-    private String observacoes;
-
-    @Column(nullable = false)
-    private String status = "ABERTO"; // ABERTO, EM_PREPARACAO, PRONTO, ENTREGUE, CANCELADO
+    @Column(name = "data_entrega", nullable = true)
+    private LocalDate dataEntrega;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mesa_id")
-    private Mesa mesa;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id")
+    @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "conta_id")
-    private Conta conta;
+    @JoinColumn(name = "cozinha_id", nullable = false)
+    private Cozinha cozinha;
 
-    @OneToMany(mappedBy = "pedido", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "pedido_id")
     private Set<ItemPedido> itens = new HashSet<>();
 
 }

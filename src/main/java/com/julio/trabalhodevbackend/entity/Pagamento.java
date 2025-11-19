@@ -11,8 +11,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "pagamento")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo_pagamento", discriminatorType = DiscriminatorType.STRING)
+@Inheritance(strategy = InheritanceType.JOINED)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,20 +21,9 @@ public abstract class Pagamento {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "A data do pagamento não pode ser nula")
-    @Column(nullable = false)
-    private LocalDateTime dataPagamento;
-
     @NotNull(message = "O valor não pode ser nulo")
     @Positive(message = "O valor deve ser positivo")
     @Column(nullable = false)
     private Double valor;
-
-    @Column(length = 500)
-    private String descricao;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "conta_id", nullable = false)
-    private Conta conta;
 
 }

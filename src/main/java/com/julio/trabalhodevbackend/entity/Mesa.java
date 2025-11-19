@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,20 +29,16 @@ public class Mesa {
     @Column(nullable = false)
     private Boolean disponivel = true;
 
-    @Column(length = 500)
-    private String descricao;
-
-    @Column(name = "data_criacao", nullable = false, updatable = false)
-    private LocalDateTime dataCriacao = LocalDateTime.now();
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "restaurante_id", nullable = false)
-    private Restaurante restaurante;
-
-    @ManyToMany(mappedBy = "mesas", fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "mesa_garcom",
+            joinColumns = @JoinColumn(name = "mesa_id"),
+            inverseJoinColumns = @JoinColumn(name = "garcom_id")
+    )
     private Set<Garcom> garcons = new HashSet<>();
 
-    @OneToMany(mappedBy = "mesa", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
-    private Set<Pedido> pedidos = new HashSet<>();
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "mesa_id")
+    private Set<Conta> contas = new HashSet<>();
 
 }

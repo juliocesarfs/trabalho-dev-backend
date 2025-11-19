@@ -25,26 +25,11 @@ public class Categoria {
     @Column(nullable = false, unique = true, length = 100)
     private String nome;
 
-    @Column(length = 500)
-    private String descricao;
-
-    @Column(nullable = false)
-    private Boolean ativo = true;
-
-    @Column(name = "data_criacao", nullable = false, updatable = false)
-    private LocalDateTime dataCriacao = LocalDateTime.now();
-
-    @Column(name = "data_atualizacao")
-    private LocalDateTime dataAtualizacao = LocalDateTime.now();
-
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "categoria_pai_id")
     private Categoria categoriaPai;
 
-    @OneToMany(mappedBy = "categoriaPai", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "categoriaPai")
     private Set<Categoria> subcategorias = new HashSet<>();
-
-    @OneToMany(mappedBy = "categoria", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
-    private Set<ItemCardapio> itensCardapio = new HashSet<>();
 
 }

@@ -7,10 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
-
 @Entity
 @Table(name = "item_cardapio")
 @Data
@@ -23,7 +19,7 @@ public class ItemCardapio {
     private Long id;
 
     @NotBlank(message = "O nome do item não pode estar vazio")
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = 100)
     private String nome;
 
     @Column(length = 500)
@@ -33,36 +29,11 @@ public class ItemCardapio {
     @Column(nullable = false)
     private Double preco;
 
-    @Column(nullable = false)
-    private Boolean disponível = true;
-
-    @Column(nullable = false)
-    private Boolean disponívelNaCozinha = true;
-
-    @Column(length = 500)
-    private String descricao;
-
-    @Column(name = "tempo_preparacao")
-    private Integer tempoPreparacao; // em minutos
-
-    @Column(nullable = false)
-    private Boolean ativo = true;
-
-    @Column(name = "data_criacao", nullable = false, updatable = false)
-    private LocalDateTime dataCriacao = LocalDateTime.now();
-
-    @Column(name = "data_atualizacao")
-    private LocalDateTime dataAtualizacao = LocalDateTime.now();
+    @Column(name = "disponivel_na_cozinha", nullable = false)
+    private Boolean disponivelNaCozinha = true;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cardapio_id")
-    private Cardapio cardapio;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "categoria_id")
+    @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
-
-    @OneToMany(mappedBy = "itemCardapio", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
-    private Set<ItemPedido> itensPedido = new HashSet<>();
 
 }

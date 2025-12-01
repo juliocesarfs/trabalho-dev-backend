@@ -29,7 +29,7 @@ public class Conta {
     private Caixa caixa;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pagamento_id", nullable = false)
+    @JoinColumn(name = "pagamento_id", nullable = true)
     private Pagamento pagamento;
 
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)

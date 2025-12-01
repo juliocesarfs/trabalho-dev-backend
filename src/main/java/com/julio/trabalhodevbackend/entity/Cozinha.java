@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 @Table(name = "cozinha")
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class Cozinha extends Usuario {
 
 }

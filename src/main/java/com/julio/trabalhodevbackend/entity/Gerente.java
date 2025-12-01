@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 @Table(name = "gerente")
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class Gerente extends Usuario {
 
     @OneToOne(fetch = FetchType.LAZY)

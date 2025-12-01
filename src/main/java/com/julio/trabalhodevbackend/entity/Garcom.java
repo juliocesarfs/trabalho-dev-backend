@@ -12,7 +12,6 @@ import java.util.Set;
 @Table(name = "garcom")
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class Garcom extends Usuario {
 
     @ManyToMany(mappedBy = "garcons", fetch = FetchType.LAZY)

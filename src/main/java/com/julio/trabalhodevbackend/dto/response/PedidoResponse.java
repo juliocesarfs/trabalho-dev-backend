@@ -20,6 +20,9 @@ public class PedidoResponse {
     private String clienteNome;
     private Long cozinhaId;
     private String cozinhaNome;
+    private Long contaId;
+    private String contaNome;
+    private Integer mesaNumero;
     private List<ItemPedidoResponse> itens;
 
     @Data

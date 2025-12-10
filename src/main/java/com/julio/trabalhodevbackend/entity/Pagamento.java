@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public abstract class Pagamento {
+public abstract class Pagamento implements PagamentoInterface {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

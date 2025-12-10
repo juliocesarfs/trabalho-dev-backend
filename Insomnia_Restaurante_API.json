@@ -1,0 +1,317 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-12-10T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "req_1",
+      "parentId": "fld_fluxo",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/contas",
+      "name": "1. Abrir Conta na Mesa",
+      "description": "Inicia o atendimento quando cliente senta na mesa.\n\n✅ Valida que mesa existe\n✅ Impede abrir 2 contas na mesma mesa\n✅ Associa caixa responsável\n✅ Mostra número da mesa no response",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"mesaId\": 3,\n  \"caixaId\": 1,\n  \"nome\": \"Conta Mesa 3\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1702166400000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_2",
+      "parentId": "fld_fluxo",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/pedidos",
+      "name": "2. Criar Pedido na Conta",
+      "description": "Garçom registra pedido do cliente (entrada, prato, bebida).\n\n✅ Mostra número da mesa (pedido → conta → mesa)\n✅ Múltiplos itens em um pedido\n✅ Impede adicionar em conta já fechada\n✅ Cozinha vê quem preparar",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"contaId\": 1,\n  \"clienteId\": 1,\n  \"cozinhaId\": 1,\n  \"itens\": [\n    {\n      \"itemCardapioId\": 1,\n      \"quantidade\": 2\n    },\n    {\n      \"itemCardapioId\": 5,\n      \"quantidade\": 1\n    }\n  ]\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1702166300000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_3",
+      "parentId": "fld_fluxo",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/contas/1/fechar",
+      "name": "3. Fechar Conta com Pagamento",
+      "description": "Cliente pede conta, sistema calcula total + taxa de serviço.\n\n✅ Calcula automaticamente subtotal de TODOS os pedidos\n✅ Aplica 10% de taxa de serviço\n✅ Mostra breakdown (subtotal + taxa + total)\n✅ Suporta 3 tipos: CARTAO, DINHEIRO, CHEQUE",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tipo\": \"CARTAO\",\n  \"valor\": 82.5,\n  \"nroTransacao\": \"123456789\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1702166200000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_4",
+      "parentId": "fld_fluxo",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/pedidos/relatorio",
+      "name": "4. Relatório de Vendas",
+      "description": "Gerente vê métricas de vendas, itens mais vendidos, performance da cozinha.\n\n✅ Agregação de dados (GROUP BY, SUM, AVG)\n✅ Mostra performance da cozinha\n✅ Top 10 itens mais vendidos\n✅ Calcula ticket médio\n✅ Análise por período customizado",
+      "method": "GET",
+      "body": {},
+      "parameters": [
+        {
+          "name": "dataInicio",
+          "value": "2025-12-09",
+          "description": "Data inicial (formato: YYYY-MM-DD)"
+        },
+        {
+          "name": "dataFim",
+          "value": "2025-12-10",
+          "description": "Data final (formato: YYYY-MM-DD)"
+        }
+      ],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1702166100000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_extras_1",
+      "parentId": "fld_extras",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/contas",
+      "name": "Listar Todas as Contas",
+      "description": "Lista todas as contas abertas e fechadas no sistema",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1702166000000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_extras_2",
+      "parentId": "fld_extras",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/pedidos",
+      "name": "Listar Todos os Pedidos",
+      "description": "Lista todos os pedidos do sistema",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -1702165900000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_pagamento_dinheiro",
+      "parentId": "fld_pagamentos",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/contas/1/fechar",
+      "name": "Pagamento em Dinheiro",
+      "description": "Exemplo de fechamento de conta com pagamento em dinheiro",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tipo\": \"DINHEIRO\",\n  \"valor\": 100.0\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1702165800000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_pagamento_cheque",
+      "parentId": "fld_pagamentos",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "url": "{{ _.base_url }}/contas/1/fechar",
+      "name": "Pagamento em Cheque",
+      "description": "Exemplo de fechamento de conta com pagamento em cheque",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tipo\": \"CHEQUE\",\n  \"valor\": 150.0,\n  \"numero\": \"001234\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1702165700000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_fluxo",
+      "parentId": "wrk_1",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "name": "🎯 Fluxo Principal (Apresentação)",
+      "description": "Os 4 endpoints principais para demonstração do sistema",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1702166400000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_extras",
+      "parentId": "wrk_1",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "name": "📋 Endpoints Auxiliares",
+      "description": "Endpoints extras para consultas",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1702166300000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_pagamentos",
+      "parentId": "wrk_1",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "name": "💳 Variações de Pagamento",
+      "description": "Exemplos de diferentes tipos de pagamento",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1702166200000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "wrk_1",
+      "parentId": null,
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "name": "Sistema Restaurante - API",
+      "description": "API completa de gerenciamento de restaurante com controle de mesas, contas, pedidos e pagamentos",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_1",
+      "parentId": "wrk_1",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080/api"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url"
+        ]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1702166400000,
+      "_type": "environment"
+    },
+    {
+      "_id": "jar_1",
+      "parentId": "wrk_1",
+      "modified": 1702166400000,
+      "created": 1702166400000,
+      "name": "Default Jar",
+      "cookies": [],
+      "_type": "cookie_jar"
+    }
+  ]
+}

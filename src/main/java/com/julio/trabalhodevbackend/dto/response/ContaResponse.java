@@ -13,6 +13,8 @@ public class ContaResponse {
     private String nome;
     private Long caixaId;
     private String caixaNome;
+    private Long mesaId;
+    private Integer mesaNumero;
     private Integer quantidadePedidos;
     private Boolean temPagamento;
 }

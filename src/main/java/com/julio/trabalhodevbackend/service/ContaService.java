@@ -7,8 +7,11 @@ import com.julio.trabalhodevbackend.dto.response.FecharContaResponse;
 import com.julio.trabalhodevbackend.entity.Caixa;
 import com.julio.trabalhodevbackend.entity.Conta;
 import com.julio.trabalhodevbackend.entity.ItemPedido;
+import com.julio.trabalhodevbackend.entity.Mesa;
 import com.julio.trabalhodevbackend.entity.Pagamento;
 import com.julio.trabalhodevbackend.entity.Pedido;
+import com.julio.trabalhodevbackend.exception.BusinessRuleException;
+import com.julio.trabalhodevbackend.exception.ResourceNotFoundException;
 import com.julio.trabalhodevbackend.repository.CaixaRepository;
 import com.julio.trabalhodevbackend.repository.ContaRepository;
 import com.julio.trabalhodevbackend.repository.MesaRepository;
@@ -31,14 +34,21 @@ public class ContaService {
 
     public ContaResponse criar(CriarContaRequest request) {
         Caixa caixa = caixaRepository.findById(request.getCaixaId())
-                .orElseThrow(() -> new IllegalArgumentException("Caixa não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Caixa não encontrado"));
 
-        mesaRepository.findById(request.getMesaId())
-                .orElseThrow(() -> new IllegalArgumentException("Mesa não encontrada"));
+        Mesa mesa = mesaRepository.findById(request.getMesaId())
+                .orElseThrow(() -> new ResourceNotFoundException("Mesa não encontrada"));
+
+        // Validar se mesa já tem conta aberta
+        boolean hasOpenConta = contaRepository.existsByMesaAndPagamentoIsNull(mesa);
+        if (hasOpenConta) {
+            throw new BusinessRuleException("Mesa já possui uma conta aberta");
+        }
 
         Conta conta = new Conta();
         conta.setNome(request.getNome());
         conta.setCaixa(caixa);
+        conta.setMesa(mesa);
 
         Conta saved = contaRepository.save(conta);
         return convertToResponse(saved);
@@ -53,7 +63,15 @@ public class ContaService {
     @Transactional
     public FecharContaResponse fecharConta(Long contaId, PagamentoRequest pagamentoRequest) {
         Conta conta = contaRepository.findById(contaId)
-                .orElseThrow(() -> new IllegalArgumentException("Conta não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Conta não encontrada"));
+
+        if (conta.getPagamento() != null) {
+            throw new BusinessRuleException("Conta já foi fechada anteriormente");
+        }
+
+        if (conta.getPedidos() == null || conta.getPedidos().isEmpty()) {
+            throw new BusinessRuleException("Não é possível fechar uma conta sem pedidos");
+        }
 
         double subtotal = 0.0;
         int quantidadePedidos = 0;
@@ -67,6 +85,14 @@ public class ContaService {
 
         double taxaServico = subtotal * 0.10;
         double valorTotal = subtotal + taxaServico;
+
+        double valorPago = pagamentoRequest.getValor().doubleValue();
+        if (Math.abs(valorPago - valorTotal) > 0.01) {
+            throw new BusinessRuleException(
+                String.format("Valor do pagamento (R$ %.2f) não corresponde ao total da conta (R$ %.2f)",
+                              valorPago, valorTotal)
+            );
+        }
 
         Pagamento pagamento = pagamentoService.criar(pagamentoRequest);
         conta.setPagamento(pagamento);
@@ -82,6 +108,8 @@ public class ContaService {
         response.setNome(conta.getNome());
         response.setCaixaId(conta.getCaixa().getId());
         response.setCaixaNome(conta.getCaixa().getNome());
+        response.setMesaId(conta.getMesa().getId());
+        response.setMesaNumero(conta.getMesa().getNumero());
         response.setQuantidadePedidos(conta.getPedidos().size());
         response.setTemPagamento(conta.getPagamento() != null);
         return response;

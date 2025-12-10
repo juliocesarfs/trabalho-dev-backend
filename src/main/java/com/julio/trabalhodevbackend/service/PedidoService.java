@@ -4,11 +4,15 @@ import com.julio.trabalhodevbackend.dto.request.CriarPedidoRequest;
 import com.julio.trabalhodevbackend.dto.response.PedidoResponse;
 import com.julio.trabalhodevbackend.dto.response.RelatorioResponse;
 import com.julio.trabalhodevbackend.entity.Cliente;
+import com.julio.trabalhodevbackend.entity.Conta;
 import com.julio.trabalhodevbackend.entity.Cozinha;
 import com.julio.trabalhodevbackend.entity.ItemCardapio;
 import com.julio.trabalhodevbackend.entity.ItemPedido;
 import com.julio.trabalhodevbackend.entity.Pedido;
+import com.julio.trabalhodevbackend.exception.BusinessRuleException;
+import com.julio.trabalhodevbackend.exception.ResourceNotFoundException;
 import com.julio.trabalhodevbackend.repository.ClienteRepository;
+import com.julio.trabalhodevbackend.repository.ContaRepository;
 import com.julio.trabalhodevbackend.repository.CozinhaRepository;
 import com.julio.trabalhodevbackend.repository.ItemCardapioRepository;
 import com.julio.trabalhodevbackend.repository.PedidoRepository;
@@ -30,23 +34,32 @@ public class PedidoService {
     private final ClienteRepository clienteRepository;
     private final CozinhaRepository cozinhaRepository;
     private final ItemCardapioRepository itemCardapioRepository;
+    private final ContaRepository contaRepository;
 
     public PedidoResponse criar(CriarPedidoRequest request) {
+        Conta conta = contaRepository.findById(request.getContaId())
+                .orElseThrow(() -> new ResourceNotFoundException("Conta não encontrada"));
+
+        if (conta.getPagamento() != null) {
+            throw new BusinessRuleException("Não é possível adicionar pedidos a uma conta já fechada");
+        }
+
         Cliente cliente = clienteRepository.findById(request.getClienteId())
-                .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado"));
 
         Cozinha cozinha = cozinhaRepository.findById(request.getCozinhaId())
-                .orElseThrow(() -> new IllegalArgumentException("Cozinha não encontrada"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cozinha não encontrada"));
 
         Pedido pedido = new Pedido();
         pedido.setNumero(gerarNumeroPedido());
         pedido.setDataPedido(LocalDate.now());
         pedido.setCliente(cliente);
         pedido.setCozinha(cozinha);
+        pedido.setConta(conta);
 
         for (CriarPedidoRequest.ItemPedidoRequest itemRequest : request.getItens()) {
             ItemCardapio itemCardapio = itemCardapioRepository.findById(itemRequest.getItemCardapioId())
-                    .orElseThrow(() -> new IllegalArgumentException("Item de cardápio não encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Item de cardápio não encontrado"));
 
             ItemPedido itemPedido = new ItemPedido();
             itemPedido.setQuantidade(itemRequest.getQuantidade());
@@ -119,6 +132,9 @@ public class PedidoService {
         response.setClienteNome(pedido.getCliente().getNome());
         response.setCozinhaId(pedido.getCozinha().getId());
         response.setCozinhaNome(pedido.getCozinha().getNome());
+        response.setContaId(pedido.getConta().getId());
+        response.setContaNome(pedido.getConta().getNome());
+        response.setMesaNumero(pedido.getConta().getMesa().getNumero());
 
         List<PedidoResponse.ItemPedidoResponse> itensResponse = pedido.getItens().stream()
                 .map(item -> new PedidoResponse.ItemPedidoResponse(

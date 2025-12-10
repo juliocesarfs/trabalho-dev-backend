@@ -76,14 +76,14 @@ public class DataInitializer implements CommandLineRunner {
                 criarCardapio();
                 System.out.println("✓ Cardápio criado");
 
+                criarContas();
+                System.out.println("✓ Contas criadas");
+
                 criarPedidos();
                 System.out.println("✓ Pedidos criados");
 
                 criarPagamentos();
                 System.out.println("✓ Pagamentos criados");
-
-                criarContas();
-                System.out.println("✓ Contas criadas");
 
                 System.out.println("=== POPULAÇÃO CONCLUÍDA COM SUCESSO ===");
             } else {
@@ -334,8 +334,9 @@ public class DataInitializer implements CommandLineRunner {
         List<Cliente> clientes = clienteRepository.findAll();
         List<Cozinha> cozinhas = cozinhaRepository.findAll();
         List<ItemCardapio> itens = itemCardapioRepository.findAll();
+        List<Conta> contas = contaRepository.findAll();
 
-        if (clientes.isEmpty() || cozinhas.isEmpty() || itens.isEmpty()) {
+        if (clientes.isEmpty() || cozinhas.isEmpty() || itens.isEmpty() || contas.isEmpty()) {
             throw new RuntimeException("Faltam dados para criar pedidos");
         }
 
@@ -348,6 +349,7 @@ public class DataInitializer implements CommandLineRunner {
             pedido.setDataPedido(hoje);
             pedido.setCliente(clientes.get(i % clientes.size()));
             pedido.setCozinha(cozinhas.get(i % cozinhas.size()));
+            pedido.setConta(contas.get(i % contas.size()));
             pedido.setItens(new HashSet<>());
 
             ItemPedido itemPedido1 = new ItemPedido();
@@ -369,6 +371,7 @@ public class DataInitializer implements CommandLineRunner {
             pedido.setDataPedido(ontem);
             pedido.setCliente(clientes.get(i % clientes.size()));
             pedido.setCozinha(cozinhas.get(i % cozinhas.size()));
+            pedido.setConta(contas.get(i % contas.size()));
             pedido.setItens(new HashSet<>());
 
             ItemPedido itemPedido1 = new ItemPedido();
@@ -406,26 +409,18 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void criarContas() {
-        List<Pedido> pedidos = pedidoRepository.findAll();
         List<Caixa> caixas = caixaRepository.findAll();
-        List<Pagamento> pagamentos = pagamentoRepository.findAll();
+        List<Mesa> mesas = mesaRepository.findAll();
 
-        if (pedidos.isEmpty() || caixas.isEmpty() || pagamentos.isEmpty()) {
-            throw new RuntimeException("Faltam pedidos, caixas ou pagamentos para criar contas");
+        if (caixas.isEmpty() || mesas.isEmpty()) {
+            throw new RuntimeException("Faltam caixas ou mesas para criar contas");
         }
 
         for (int i = 0; i < 4; i++) {
             Conta conta = new Conta();
-            conta.setNome("Conta " + (i + 1));
+            conta.setNome("Conta Mesa " + (i + 1));
             conta.setCaixa(caixas.get(i % caixas.size()));
-            conta.setPedidos(new HashSet<>());
-            conta.setPagamento(pagamentos.get(i % pagamentos.size()));
-
-            conta.getPedidos().add(pedidos.get(i * 2 % pedidos.size()));
-            if ((i * 2 + 1) < pedidos.size()) {
-                conta.getPedidos().add(pedidos.get((i * 2 + 1) % pedidos.size()));
-            }
-
+            conta.setMesa(mesas.get(i));
             contaRepository.save(conta);
         }
     }

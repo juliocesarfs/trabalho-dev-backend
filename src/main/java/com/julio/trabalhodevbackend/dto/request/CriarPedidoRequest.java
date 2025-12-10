@@ -15,6 +15,10 @@ import java.util.List;
 @AllArgsConstructor
 public class CriarPedidoRequest {
 
+    @NotNull(message = "O ID da conta não pode ser nulo")
+    @Positive(message = "O ID da conta deve ser positivo")
+    private Long contaId;
+
     @NotNull(message = "O ID do cliente não pode ser nulo")
     @Positive(message = "O ID do cliente deve ser positivo")
     private Long clienteId;
